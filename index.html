@@ -1176,8 +1176,25 @@
     if (p1 !== p2) { alert('Las dos contraseñas no coinciden. No se cambió nada.'); return; }
     WV.postMessage({ tipo: 'clave', uid, usuario, nombre: u.nombre || '', clave: p1, pedidoPor: currentUser || '' });
   };
+  // ===== lista de previos para la pestaña "Previos" de Expedito (sin fotos; los de los últimos 30 días) =====
+  let previosListaOn = false;
+  function mandarListaPrevios(todos) {
+    if (!WV) return;
+    const hace = Date.now() - 30 * 864e5;
+    const items = Object.entries(todos || {}).map(([id, p]) => ({ id, ped: (p.datos && p.datos.pedimento) || '', cli: (p.datos && p.datos.cliente) || '', ref: (p.datos && p.datos.referencia) || '',
+        guia: (p.datos && p.datos.guia) || '', por: (p.datos && p.datos.realizo) || p.enviadoPor || '', fotos: p.fotos || 0, estado: p.estado || '', motivo: p.motivo || '',
+        carpeta: p.carpeta || '', enviado: p.enviado || '', guardado: p.guardado || '', origen: p.origen || 'web' }))
+      .filter(p => Date.parse(p.enviado || 0) > hace).sort((a, b) => String(b.enviado).localeCompare(String(a.enviado))).slice(0, 300);
+    WV.postMessage({ tipo: 'previosLista', items });
+  }
+  function iniciarListaPrevios() {
+    if (!WV || previosListaOn) return; previosListaOn = true;
+    onValue(ref(db, P('previos')), (s) => mandarListaPrevios(s.val()), () => { previosListaOn = false; });
+  }
+
   if (WV) WV.addEventListener('message', (ev) => {
     const m = ev.data || {};
+    if (m.tipo === 'pedirPrevios') { iniciarListaPrevios(); return; }
     if (m.tipo === 'claveRes') alert(m.ok ? `✔ Listo: la contraseña de ${m.usuario} se cambió. Ya puede entrar con la nueva.` : `No se cambió la contraseña de ${m.usuario}.\n\n${m.motivo || ''}`);
   });
 
@@ -1426,7 +1443,8 @@
     const isAdmin = currentUserProfile.rol === 'admin';
     const isClient = currentUserProfile.rol === 'cliente' || currentUserProfile.rol === 'corresponsal';
     const isCorresp = currentUserProfile.rol === 'corresponsal';
-    if (EXPEDITO && !isClient && !expeditoListo) { expeditoListo = true; EXPEDITO.postMessage({ tipo: 'listo' }); }   // ya con sesión: Expedito puede mandar y pedir el avance del remoto
+    if (EXPEDITO && !isClient && !expeditoListo) { expeditoListo = true; EXPEDITO.postMessage({ tipo: 'listo' }); }
+    if (WV && !isClient) iniciarListaPrevios();   // pestaña Previos de Expedito   // ya con sesión: Expedito puede mandar y pedir el avance del remoto
 
     if (isClient) iniciarPendientesCliente(currentUserProfile);   // clientes y corresponsales (también de A&C): solo sus pendientes
     applyPersonalizacion(currentUserProfile.personalizacion);
