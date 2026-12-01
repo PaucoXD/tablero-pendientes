@@ -1162,6 +1162,25 @@
     render();
     EXPEDITO.postMessage({ tipo: 'armar', items });
   }
+  // ===== cambiar la contraseña de una cuenta (solo admin, solo dentro de Expedito) =====
+  // Firebase no deja que una página le cambie la contraseña a OTRO usuario: lo hace el Expedito de esta PC con la llave
+  // de administrador de Firebase (que solo vive en esa PC). Aquí solo se pide la contraseña nueva y se manda a Expedito.
+  const WV = (window.chrome && window.chrome.webview) ? window.chrome.webview : null;
+  window.cambiarClave = (uid) => {
+    const u = usersCache[uid]; if (!u || !currentUserProfile || currentUserProfile.rol !== 'admin') return;
+    const usuario = String(u.email || '').split('@')[0];
+    if (!WV) { alert('Para cambiar contraseñas abre el tablero desde Expedito (pestaña Pendientes) en la PC del administrador.'); return; }
+    const p1 = prompt(`Contraseña nueva para ${u.nombre || usuario} (${usuario}).\nMínimo 6 caracteres:`); if (p1 === null) return;
+    if (p1.length < 6) { alert('La contraseña debe tener al menos 6 caracteres. No se cambió nada.'); return; }
+    const p2 = prompt('Escríbela otra vez para confirmar:'); if (p2 === null) return;
+    if (p1 !== p2) { alert('Las dos contraseñas no coinciden. No se cambió nada.'); return; }
+    WV.postMessage({ tipo: 'clave', uid, usuario, nombre: u.nombre || '', clave: p1, pedidoPor: currentUser || '' });
+  };
+  if (WV) WV.addEventListener('message', (ev) => {
+    const m = ev.data || {};
+    if (m.tipo === 'claveRes') alert(m.ok ? `✔ Listo: la contraseña de ${m.usuario} se cambió. Ya puede entrar con la nueva.` : `No se cambió la contraseña de ${m.usuario}.\n\n${m.motivo || ''}`);
+  });
+
   if (EXPEDITO) EXPEDITO.addEventListener('message', (ev) => {
     const m = ev.data || {};
     if (m.tipo === 'previoRes') { previoRespuesta(m); return; }
@@ -1351,6 +1370,7 @@
         let u = escObj(usersCache[uid]);
         let badge = u.rol === 'cliente' ? '🧳 Cliente' : (u.rol === 'corresponsal' ? '🚢 Corresponsal' : (u.rol === 'admin' ? '👑 Admin' : (u.rol === 'tramitador' ? '🚚 Tramitador' : '👤 Staff')));
         let editBtn = (u.rol === 'cliente' || u.rol === 'corresponsal') ? `<button class="btn-mini" onclick="window.editClientPerms('${uid}')">⚙️ Editar</button>` : '';
+        if (currentUserProfile && currentUserProfile.rol === 'admin') editBtn += `<button class="btn-mini" onclick="window.cambiarClave('${uid}')" title="Ponerle una contraseña nueva (desde Expedito)">🔑 Contraseña</button>`;
         return `<div class="exec-item">
                   <div><strong>${u.nombre}</strong> <span style="font-size:10px; color:var(--text-sub);">(${u.email.split('@')[0]})</span></div>
                   <div style="display:flex; gap:5px; align-items:center;">
