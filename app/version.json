@@ -1,24 +1,24 @@
 {
-    "web":  "1.2.0",
-    "base":  "web/1.2.0/",
+    "web":  "1.2.1",
+    "base":  "web/1.2.1/",
     "archivos":  [
                      {
                          "n":  "app.js",
-                         "sha":  "ee3082c5c490972790bfe363d09fc52d228733d87a62fd82ddfc27fa4ce3036c",
-                         "tam":  1143353
+                         "sha":  "6a9414904363cfcd8bf8e257c2e914a9fd73a2cf6ecc4fd139b7e733793169ff",
+                         "tam":  1144290
                      },
                      {
                          "n":  "index.html",
-                         "sha":  "ba738990a80b63bac0fbcb1a4e721ac8caabef0cb15a36f99bcf245dfef3b852",
-                         "tam":  25235
+                         "sha":  "720c083ea268575fdf71ca5afef768c5be4fb00c3f40e8da7fb5a53a5bdd4701",
+                         "tam":  26221
                      }
                  ],
     "minApk":  3,
     "apk":  {
-                "build":  3,
-                "nombre":  "1.2",
-                "archivo":  "Previo-AyC-1.2.apk"
+                "build":  4,
+                "nombre":  "1.2.1",
+                "archivo":  "Previo-AyC-1.2.1.apk"
             },
-    "nota":  "Interfaz nueva y actualización automática (como Expedito).",
-    "publicada":  "2026-12-02T09:41:21"
+    "nota":  "Guía master y house primero; pedimento opcional.",
+    "publicada":  "2026-12-02T09:48:31"
 }
