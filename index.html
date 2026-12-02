@@ -1311,7 +1311,10 @@
       claves.forEach((k, i) => EXPEDITO.postMessage(`PREVIOFOTO|${sig}|${i + 1}|${fotos[k]}`));
       // el pedimento no es obligatorio en la app: si no lo trae, se toma del pendiente (el ejecutivo lo pone después)
       const datos = { ...p.datos };
-      if (String(datos.pedimento || '').replace(/\D/g, '').length < 7 && p.pendienteId) { const t = tasks.find(x => x.id === p.pendienteId); const n = String((t && t.ref) || '').replace(/\D/g, ''); if (n.length >= 7) datos.pedimento = n.slice(-7); }
+      const tp = p.pendienteId ? tasks.find(x => x.id === p.pendienteId) : null;
+      if (String(datos.pedimento || '').replace(/\D/g, '').length < 7 && tp) { const n = String(tp.ref || '').replace(/\D/g, ''); if (n.length >= 7) datos.pedimento = n.slice(-7); }
+      if (tp && !String(datos.guia || '').trim()) datos.guia = tp.guia || '';            // con la guía Expedito encuentra la carpeta si no hay pedimento
+      if (tp && !String(datos.guiaHouse || '').trim()) datos.guiaHouse = tp.guiaHouse || '';
       EXPEDITO.postMessage({ tipo: 'previo', id: sig, datos, fotos: claves.length, pendiente: p.pendienteId ? 1 : 0 });
       setTimeout(() => { if (previoEnCurso === sig) previoEnCurso = null; }, 5 * 60000);   // sin respuesta: lo suelta (lo retoma a los 15 min)
     } catch (e) { console.warn('previo', e); previoEnCurso = null; }
