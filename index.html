@@ -1185,7 +1185,7 @@
     ultimosPrevios = todos || {};
     // por hacer: las guías abiertas (lo mismo que ve el tramitador en la app), sin previo guardado
     const porHacer = tasks.filter(t => !t.isTask && !['Completado', 'Expediente', 'Eliminado'].includes(t.status) && String(t.guia || '').trim() && !(t.previo && t.previo.estado === 'guardado'))
-      .map(t => ({ id: t.id, cli: t.cliente || '', guia: t.guia || '', alm: t.almacen || '', ref: t.ref || '', ejec: t.ejecutivo || '', estatus: t.estatusTramite || '', notas: t.notas || '',
+      .map(t => ({ id: t.id, cli: t.cliente || '', guia: t.guia || '', alm: t.almacen || '', ref: t.ref || '', ejec: t.ejecutivo || '', estatus: t.estatusTramite || '', notas: t.notas || '', house: t.guiaHouse || '',
         partes: partesDe(t).length, previo: (t.previo && t.previo.estado) || '', desde: (t.previoPedido && t.previoPedido.desde) || '' }))
       .sort((a, b) => String(a.cli).localeCompare(String(b.cli)));
     const hace = Date.now() - 30 * 864e5;
@@ -1206,12 +1206,12 @@
       if (res.accion === 'quitar') {
         await update(ref(db, P('pendientes/') + m.id), { status: 'Eliminado', deletedAt: new Date().toISOString(), lastModifiedBy: currentUser });
       } else if (res.accion === 'editar') {
-        await update(ref(db, P('pendientes/') + m.id), { cliente: String(d.cliente || '').toUpperCase(), guia: String(d.guia || '').trim(), almacen: String(d.almacen || '').toUpperCase(),
+        await update(ref(db, P('pendientes/') + m.id), { cliente: String(d.cliente || '').toUpperCase(), guia: String(d.guia || '').trim(), guiaHouse: String(d.guiaHouse || '').trim(), almacen: String(d.almacen || '').toUpperCase(),
           ref: String(d.ref || '').trim(), ejecutivo: d.ejecutivo || currentUser, notas: d.notas || '', partes, lastModifiedBy: currentUser });
       } else {
         const r = push(ref(db, P('pendientes')));
         await set(r, { ...tramNuevoPendiente({ cliente: String(d.cliente || ''), guia: String(d.guia || ''), almacen: d.almacen || '', ejecutivo: d.ejecutivo || currentUser, estatus: 'pendiente previo' }),
-          ref: String(d.ref || '').trim(), notas: d.notas || '', partes, previoPedido: { por: currentUser, en: new Date().toISOString(), desde: 'expedito' } });
+          guiaHouse: String(d.guiaHouse || '').trim(), ref: String(d.ref || '').trim(), notas: d.notas || '', partes, previoPedido: { por: currentUser, en: new Date().toISOString(), desde: 'expedito' } });
         res.id = r.key;
       }
       res.ok = true;
@@ -1228,7 +1228,7 @@
     if (m.tipo === 'pedirPrevios') { if (previosListaOn) mandarListaPrevios(ultimosPrevios); else iniciarListaPrevios(); return; }
     if (m.tipo === 'previoPend') { previoPendMensaje(m); return; }
     if (m.tipo === 'pedirPartes') { const t = tasks.find(x => x.id === m.id); WV.postMessage({ tipo: 'partes', id: m.id, partes: partesDe(t),
-      datos: t ? { cliente: t.cliente || '', guia: t.guia || '', almacen: t.almacen || '', ref: t.ref || '', ejecutivo: t.ejecutivo || '', notas: t.notas || '' } : null }); return; }
+      datos: t ? { cliente: t.cliente || '', guia: t.guia || '', guiaHouse: t.guiaHouse || '', almacen: t.almacen || '', ref: t.ref || '', ejecutivo: t.ejecutivo || '', notas: t.notas || '' } : null }); return; }
     if (m.tipo === 'claveRes') alert(m.ok ? `✔ Listo: la contraseña de ${m.usuario} se cambió. Ya puede entrar con la nueva.` : `No se cambió la contraseña de ${m.usuario}.\n\n${m.motivo || ''}`);
   });
 
@@ -1309,7 +1309,10 @@
       const fotos = (await get(ref(db, P('previos_fotos/') + sig))).val() || {};
       const claves = Object.keys(fotos).sort((a, b) => Number(a) - Number(b));
       claves.forEach((k, i) => EXPEDITO.postMessage(`PREVIOFOTO|${sig}|${i + 1}|${fotos[k]}`));
-      EXPEDITO.postMessage({ tipo: 'previo', id: sig, datos: p.datos, fotos: claves.length });
+      // el pedimento no es obligatorio en la app: si no lo trae, se toma del pendiente (el ejecutivo lo pone después)
+      const datos = { ...p.datos };
+      if (String(datos.pedimento || '').replace(/\D/g, '').length < 7 && p.pendienteId) { const t = tasks.find(x => x.id === p.pendienteId); const n = String((t && t.ref) || '').replace(/\D/g, ''); if (n.length >= 7) datos.pedimento = n.slice(-7); }
+      EXPEDITO.postMessage({ tipo: 'previo', id: sig, datos, fotos: claves.length, pendiente: p.pendienteId ? 1 : 0 });
       setTimeout(() => { if (previoEnCurso === sig) previoEnCurso = null; }, 5 * 60000);   // sin respuesta: lo suelta (lo retoma a los 15 min)
     } catch (e) { console.warn('previo', e); previoEnCurso = null; }
   }
@@ -2432,7 +2435,7 @@
               const ejOpts = [...new Set([...execsLista, ejActual].filter(Boolean))];
               return `<tr class="${cls}">
                 <td class="tram-cliente">${ed ? `<input class="tram-in tram-in-cliente" data-id="${id}" data-campo="cliente" list="tramClientesT" value="${tramEsc((t.cliente || '').toUpperCase())}" placeholder="— cliente —">` : tramEsc((t.cliente || '—').toUpperCase())}</td>
-                <td class="tram-mono">${ed ? `<input class="tram-in tram-mono" data-id="${id}" data-campo="guia" value="${tramEsc(t.guia)}">` : tramEsc(t.guia)}</td>
+                <td class="tram-mono">${ed ? `<input class="tram-in tram-mono" data-id="${id}" data-campo="guia" value="${tramEsc(t.guia)}">` : tramEsc(t.guia)}${t.guiaHouse ? `<div style="font-size:11px;color:var(--text-muted,#64748b)">House: ${tramEsc(t.guiaHouse)}</div>` : ''}</td>
                 <td>${ed ? `<input class="tram-in" data-id="${id}" data-campo="almacen" list="tramAlmacenesT" value="${tramEsc((t.almacen || '').toUpperCase())}" placeholder="—">` : tramEsc((t.almacen || '—').toUpperCase())}</td>
                 <td class="tram-centro">${ed ? `<input class="tram-in tram-in-fecha" type="date" data-id="${id}" data-campo="eta" value="${tramEsc(etaIso)}" title="${tramEsc(tramFecha(t.eta))}">` : tramEsc(tramFecha(t.eta))}</td>
                 <td>${puedeEditar
