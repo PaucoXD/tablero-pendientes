@@ -1177,15 +1177,46 @@
     WV.postMessage({ tipo: 'clave', uid, usuario, nombre: u.nombre || '', clave: p1, pedidoPor: currentUser || '' });
   };
   // ===== lista de previos para la pestaña "Previos" de Expedito (sin fotos; los de los últimos 30 días) =====
-  let previosListaOn = false;
+  let previosListaOn = false, ultimosPrevios = {}, listaPrevT = null;
+  const partesDe = (t) => !t || !t.partes ? [] : (Array.isArray(t.partes) ? t.partes : Object.values(t.partes)).filter(Boolean);
+  function programarListaPrevios() { if (!WV || !previosListaOn) return; clearTimeout(listaPrevT); listaPrevT = setTimeout(() => mandarListaPrevios(ultimosPrevios), 800); }
   function mandarListaPrevios(todos) {
     if (!WV) return;
+    ultimosPrevios = todos || {};
+    // por hacer: las guías abiertas (lo mismo que ve el tramitador en la app), sin previo guardado
+    const porHacer = tasks.filter(t => !t.isTask && !['Completado', 'Expediente', 'Eliminado'].includes(t.status) && String(t.guia || '').trim() && !(t.previo && t.previo.estado === 'guardado'))
+      .map(t => ({ id: t.id, cli: t.cliente || '', guia: t.guia || '', alm: t.almacen || '', ref: t.ref || '', ejec: t.ejecutivo || '', estatus: t.estatusTramite || '', notas: t.notas || '',
+        partes: partesDe(t).length, previo: (t.previo && t.previo.estado) || '', desde: (t.previoPedido && t.previoPedido.desde) || '' }))
+      .sort((a, b) => String(a.cli).localeCompare(String(b.cli)));
     const hace = Date.now() - 30 * 864e5;
     const items = Object.entries(todos || {}).map(([id, p]) => ({ id, ped: (p.datos && p.datos.pedimento) || '', cli: (p.datos && p.datos.cliente) || '', ref: (p.datos && p.datos.referencia) || '',
         guia: (p.datos && p.datos.guia) || '', por: (p.datos && p.datos.realizo) || p.enviadoPor || '', fotos: p.fotos || 0, estado: p.estado || '', motivo: p.motivo || '',
         carpeta: p.carpeta || '', enviado: p.enviado || '', guardado: p.guardado || '', origen: p.origen || 'web' }))
       .filter(p => Date.parse(p.enviado || 0) > hace).sort((a, b) => String(b.enviado).localeCompare(String(a.enviado))).slice(0, 300);
-    WV.postMessage({ tipo: 'previosLista', items });
+    WV.postMessage({ tipo: 'previosLista', items, porHacer });
+  }
+  // previo por hacer desde Expedito (pestaña Previos): se guarda como guía del tablero, con sus números de parte
+  async function previoPendMensaje(m) {
+    const res = { tipo: 'previoPendRes', accion: m.accion || 'nuevo', id: m.id || '', ok: false, motivo: '' };
+    try {
+      if (!currentUserProfile || ['cliente', 'corresponsal'].includes(currentUserProfile.rol)) throw new Error('El tablero no tiene sesión en esta PC: entra una vez a la pestaña Pendientes con tu usuario.');
+      const d = m.datos || {};
+      const partes = (m.partes || []).slice(0, 3000).map(p => ({ np: String(p.np || '').trim().slice(0, 80), desc: String(p.desc || '').trim().slice(0, 200),
+        cant: (p.cant === '' || p.cant === null || p.cant === undefined || isNaN(Number(p.cant))) ? null : Number(p.cant), um: String(p.um || '').trim().toUpperCase().slice(0, 12) })).filter(p => p.np);
+      if (res.accion === 'quitar') {
+        await update(ref(db, P('pendientes/') + m.id), { status: 'Eliminado', deletedAt: new Date().toISOString(), lastModifiedBy: currentUser });
+      } else if (res.accion === 'editar') {
+        await update(ref(db, P('pendientes/') + m.id), { cliente: String(d.cliente || '').toUpperCase(), guia: String(d.guia || '').trim(), almacen: String(d.almacen || '').toUpperCase(),
+          ref: String(d.ref || '').trim(), ejecutivo: d.ejecutivo || currentUser, notas: d.notas || '', partes, lastModifiedBy: currentUser });
+      } else {
+        const r = push(ref(db, P('pendientes')));
+        await set(r, { ...tramNuevoPendiente({ cliente: String(d.cliente || ''), guia: String(d.guia || ''), almacen: d.almacen || '', ejecutivo: d.ejecutivo || currentUser, estatus: 'pendiente previo' }),
+          ref: String(d.ref || '').trim(), notas: d.notas || '', partes, previoPedido: { por: currentUser, en: new Date().toISOString(), desde: 'expedito' } });
+        res.id = r.key;
+      }
+      res.ok = true;
+    } catch (e) { res.motivo = (e && e.message) || String(e); }
+    WV.postMessage(res);
   }
   function iniciarListaPrevios() {
     if (!WV || previosListaOn) return; previosListaOn = true;
@@ -1194,7 +1225,10 @@
 
   if (WV) WV.addEventListener('message', (ev) => {
     const m = ev.data || {};
-    if (m.tipo === 'pedirPrevios') { iniciarListaPrevios(); return; }
+    if (m.tipo === 'pedirPrevios') { if (previosListaOn) mandarListaPrevios(ultimosPrevios); else iniciarListaPrevios(); return; }
+    if (m.tipo === 'previoPend') { previoPendMensaje(m); return; }
+    if (m.tipo === 'pedirPartes') { const t = tasks.find(x => x.id === m.id); WV.postMessage({ tipo: 'partes', id: m.id, partes: partesDe(t),
+      datos: t ? { cliente: t.cliente || '', guia: t.guia || '', almacen: t.almacen || '', ref: t.ref || '', ejecutivo: t.ejecutivo || '', notas: t.notas || '' } : null }); return; }
     if (m.tipo === 'claveRes') alert(m.ok ? `✔ Listo: la contraseña de ${m.usuario} se cambió. Ya puede entrar con la nueva.` : `No se cambió la contraseña de ${m.usuario}.\n\n${m.motivo || ''}`);
   });
 
@@ -2054,6 +2088,7 @@
   window.currentSort = { col: null, asc: true };
 
   function render() {
+    try { programarListaPrevios(); } catch (e) {}   // la pestaña Previos de Expedito ve los cambios de las guías
     if (!currentUserProfile) return; 
     const isClient = currentUserProfile.rol === 'cliente' || currentUserProfile.rol === 'corresponsal';
     const isCorresp = currentUserProfile.rol === 'corresponsal';
