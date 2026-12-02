@@ -1,16 +1,16 @@
 {
-    "web":  "1.2.3",
-    "base":  "web/1.2.3/",
+    "web":  "1.2.4",
+    "base":  "web/1.2.4/",
     "archivos":  [
                      {
                          "n":  "app.js",
-                         "sha":  "a22fafe29d5e528d5f9c3562d06a2f71906d9f26c0f6ae5c2fcfc6c8e2590cea",
-                         "tam":  1160766
+                         "sha":  "0e9cf2006c8e47bc117ae44dde8c4751682b1db3a83d384e70269dad376f0de2",
+                         "tam":  1166552
                      },
                      {
                          "n":  "index.html",
-                         "sha":  "a4b7df02ac6f1642c4e0bb261afd91e555adae1fbcd9069132ee561ae1e34ebf",
-                         "tam":  26497
+                         "sha":  "1996ea136503e6e3f12a2391f3a5250fa3459b9d23ae73d16272bb399a411a3b",
+                         "tam":  27131
                      }
                  ],
     "minApk":  3,
@@ -19,6 +19,6 @@
                 "nombre":  "1.2.2",
                 "archivo":  "Previo-AyC-1.2.2.apk"
             },
-    "nota":  "Sin aviso de pedimento; título en una línea en celular.",
-    "publicada":  "2026-12-02T10:46:00"
+    "nota":  "Corregir previos enviados, lista de clientes, mercancías separadas por color, actualización más segura.",
+    "publicada":  "2026-12-02T10:59:55"
 }
