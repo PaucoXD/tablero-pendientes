@@ -1,0 +1,24 @@
+{
+    "web":  "1.2.0",
+    "base":  "web/1.2.0/",
+    "archivos":  [
+                     {
+                         "n":  "app.js",
+                         "sha":  "ee3082c5c490972790bfe363d09fc52d228733d87a62fd82ddfc27fa4ce3036c",
+                         "tam":  1143353
+                     },
+                     {
+                         "n":  "index.html",
+                         "sha":  "ba738990a80b63bac0fbcb1a4e721ac8caabef0cb15a36f99bcf245dfef3b852",
+                         "tam":  25235
+                     }
+                 ],
+    "minApk":  3,
+    "apk":  {
+                "build":  3,
+                "nombre":  "1.2",
+                "archivo":  "Previo-AyC-1.2.apk"
+            },
+    "nota":  "Interfaz nueva y actualización automática (como Expedito).",
+    "publicada":  "2026-12-02T09:41:21"
+}

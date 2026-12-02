@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a6b">
+<title>Previo A&amp;C</title>
+<!-- Expedito — © 2026 Paulo Castañeda. App Android del previo (formato FAYC-0012) que funciona sin red:
+     todo se guarda en la tablet y se manda a Firebase cuando hay señal; el Expedito de la PC que recibe los previos
+     los guarda en la carpeta del pedimento (PREVIO_<ref>\PREV_<ref>.pdf y PREV_<ref>_NN.jpg). -->
+<style>
+  :root {
+    --marino: #0f2a6b; --azul: #1e40af; --azul2: #2563eb; --azul-s: #eff4ff; --azul-l: #dbe6ff;
+    --fondo: #f1f4f9; --sup: #ffffff; --texto: #0f172a; --gris: #64748b; --gris2: #94a3b8; --linea: #e2e8f0;
+    --verde: #16a34a; --verde-s: #ecfdf3; --rojo: #dc2626; --rojo-s: #fef2f2; --amar: #b45309; --amar-s: #fffbeb; --morado: #7c3aed; --morado-s: #f5f3ff;
+    --r: 16px; --sombra: 0 1px 2px rgba(15, 23, 42, .05), 0 4px 14px rgba(15, 23, 42, .06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+  html { background: var(--fondo) }
+  body { margin: 0; font-family: Roboto, 'Segoe UI', system-ui, sans-serif; background: var(--fondo); color: var(--texto); font-size: 17px; line-height: 1.35; -webkit-text-size-adjust: 100% }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: middle }
+  .oculto { display: none !important }
+  .nota { font-size: 14px; color: var(--gris) }
+
+  /* ---------- encabezado ---------- */
+  header { background: linear-gradient(135deg, var(--marino) 0%, var(--azul) 100%); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 18px 14px; position: sticky; top: 0; z-index: 5 }
+  .hd { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 12px }
+  .marca { width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, .14); display: grid; place-items: center; flex: none }
+  .marca svg.i { width: 24px; height: 24px }
+  .tit { flex: 1; min-width: 0 } .tit b { display: block; font-size: 19px; font-weight: 700; letter-spacing: .2px }
+  .tit span { display: block; font-size: 13.5px; color: #c7d5ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .red { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 99px; background: rgba(255, 255, 255, .14); white-space: nowrap }
+  .red::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, .25) }
+  .red.no::before { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, .25) }
+  .ib { width: 42px; height: 42px; border-radius: 12px; border: 0; background: rgba(255, 255, 255, .14); color: #fff; display: grid; place-items: center; flex: none }
+
+  /* aviso de versión nueva (como el amarillo de Expedito) */
+  .act { background: #fef3c7; color: #78350f; border-bottom: 1px solid #fcd34d; padding: 10px 18px }
+  .act > div { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 12px; font-size: 15px }
+  .act span { flex: 1 } .act button { border: 0; border-radius: 10px; background: #b45309; color: #fff; font: inherit; font-weight: 700; padding: 10px 16px }
+
+  main { max-width: 980px; margin: 0 auto; padding: 18px 16px 130px }
+
+  /* ---------- tarjetas, campos y botones ---------- */
+  .card { background: var(--sup); border-radius: var(--r); padding: 18px; margin-bottom: 14px; box-shadow: var(--sombra) }
+  .sec { display: flex; align-items: center; gap: 12px; margin: 0 0 14px }
+  .sec .ic { width: 38px; height: 38px; border-radius: 11px; background: var(--azul-s); color: var(--azul2); display: grid; place-items: center; flex: none }
+  .sec h2 { font-size: 17px; margin: 0; flex: 1 } .sec h2 small { display: block; font-size: 13.5px; font-weight: 400; color: var(--gris); margin-top: 1px }
+  label.f { display: block; font-size: 13.5px; font-weight: 600; color: var(--gris); margin: 12px 0 6px }
+  input, textarea, select { width: 100%; font: inherit; padding: 13px 14px; border: 1.5px solid var(--linea); border-radius: 12px; background: #fbfcfe; color: var(--texto); transition: border-color .15s, box-shadow .15s }
+  input:focus, textarea:focus { outline: none; border-color: var(--azul2); background: #fff; box-shadow: 0 0 0 4px rgba(37, 99, 235, .12) }
+  input::placeholder, textarea::placeholder { color: var(--gris2) }
+  .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .fila3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px }
+  @media (max-width: 560px) { .fila, .fila3 { grid-template-columns: 1fr } }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 13px; padding: 15px 18px; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; text-decoration: none; transition: transform .08s, filter .15s }
+  .btn:active { transform: scale(.98); filter: brightness(.95) }
+  .btn.p { background: var(--azul2); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, .28) } .btn.s { background: var(--azul-s); color: var(--azul) }
+  .btn.g { background: var(--verde); color: #fff; box-shadow: 0 4px 12px rgba(22, 163, 74, .28) } .btn.o { background: #fff; color: var(--azul); border: 1.5px solid var(--azul-l) }
+  .btn.l { background: transparent; color: var(--azul2); padding: 8px 10px; font-size: 14.5px }
+  .btn:disabled { opacity: .55 } .ancho { width: 100% }
+  .err { color: var(--rojo); font-size: 15px; margin-top: 10px; display: none; background: var(--rojo-s); padding: 10px 12px; border-radius: 10px }
+  .buscar { position: relative } .buscar svg.i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--gris2) }
+  .buscar input { padding-left: 46px; background: #fff; box-shadow: var(--sombra); border-color: transparent }
+
+  /* ---------- inicio de sesión ---------- */
+  #vLogin { max-width: 440px; margin: 6vh auto 0; text-align: center }
+  #vLogin .logo { width: 76px; height: 76px; border-radius: 22px; margin: 0 auto 14px; background: linear-gradient(135deg, var(--marino), var(--azul2)); color: #fff; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(30, 64, 175, .3) }
+  #vLogin .logo svg.i { width: 38px; height: 38px }
+  #vLogin h1 { font-size: 24px; margin: 0 } #vLogin > p { margin: 6px 0 20px; color: var(--gris) }
+  #vLogin .card { text-align: left; padding: 22px }
+
+  /* ---------- lista ---------- */
+  .hola { font-size: 22px; font-weight: 700; margin: 2px 0 4px } .hola + .nota { margin-bottom: 16px }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px }
+  .stat { background: var(--sup); border-radius: 14px; padding: 13px 14px; box-shadow: var(--sombra); display: flex; align-items: center; gap: 12px }
+  .stat .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none }
+  .stat b { display: block; font-size: 22px; line-height: 1.1 } .stat span { font-size: 13px; color: var(--gris) }
+  .st-a .ic { background: var(--azul-s); color: var(--azul2) } .st-b .ic { background: var(--amar-s); color: var(--amar) } .st-c .ic { background: var(--verde-s); color: var(--verde) }
+  @media (max-width: 560px) { .stat { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px } .stat .ic { width: 34px; height: 34px } }
+  .titlista { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 2px 10px } .titlista h3 { margin: 0; font-size: 16px }
+  #lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px }
+  @media (max-width: 400px) { #lista { grid-template-columns: 1fr } }
+  .pend { position: relative; display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--sup); border: 0; border-radius: var(--r); padding: 15px 14px 15px 20px; font: inherit; color: inherit; cursor: pointer; box-shadow: var(--sombra); overflow: hidden }
+  .pend::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--azul2) }
+  .pend.hecho::before { background: var(--verde) } .pend.espera::before { background: var(--gris2) }
+  .pend:active { background: #f8fafc }
+  .pend .cu { flex: 1; min-width: 0 }
+  .pend .cl { font-size: 17.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .pend .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 5px; color: var(--gris); font-size: 14.5px }
+  .pend .meta span { display: inline-flex; align-items: center; gap: 5px } .pend .meta svg.i { width: 16px; height: 16px }
+  .pend .gu { font-variant-numeric: tabular-nums; color: var(--texto); font-weight: 600 }
+  .pend .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px }
+  .pend > svg.i { color: var(--gris2) }
+  .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 4px 9px; border-radius: 99px; background: var(--azul-s); color: var(--azul) }
+  .tag svg.i { width: 14px; height: 14px }
+  .t-ok { background: var(--verde-s); color: #166534 } .t-am { background: var(--amar-s); color: var(--amar) } .t-gr { background: #f1f5f9; color: #475569 } .t-rj { background: var(--rojo-s); color: #991b1b } .t-mo { background: var(--morado-s); color: var(--morado) }
+  .vacio { grid-column: 1 / -1; text-align: center; padding: 34px 20px; background: var(--sup); border-radius: var(--r); box-shadow: var(--sombra); color: var(--gris) }
+  .vacio svg.i { width: 40px; height: 40px; color: var(--gris2); margin-bottom: 8px }
+  .fab { position: fixed; right: max(18px, calc((100vw - 980px) / 2 + 18px)); bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 6; border-radius: 99px; padding: 16px 22px; box-shadow: 0 10px 26px rgba(37, 99, 235, .4) }
+  .cola { background: var(--amar-s); box-shadow: none; border: 1.5px solid #fcd34d } .cola .sec .ic { background: #fde68a; color: var(--amar) }
+  .fila-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--linea); font-size: 15px }
+  .fila-item:first-child { border-top: 0; padding-top: 2px } .fila-item .cu { flex: 1; min-width: 0 } .fila-item b { font-size: 16px }
+  .cola .fila-item { border-color: #fde68a }
+
+  /* ---------- formato ---------- */
+  .st { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #f1f5f9; padding: 5px; border-radius: 14px }
+  .st button { padding: 13px 4px; border-radius: 10px; border: 0; background: transparent; font: inherit; font-weight: 600; font-size: 15px; color: var(--gris) }
+  .st button.on { background: #fff; color: var(--azul); box-shadow: 0 1px 4px rgba(15, 23, 42, .12) }
+  .notas { background: var(--amar-s); border: 1.5px solid #fcd34d; box-shadow: none } .notas .sec .ic { background: #fde68a; color: var(--amar) } .notas .sec { margin-bottom: 8px }
+  #tNotas { white-space: pre-wrap; font-size: 16px }
+  .prog { height: 10px; background: #e8edf5; border-radius: 99px; overflow: hidden; display: flex; margin: 2px 0 8px }
+  .prog i { display: block; height: 100% } .prog .a { background: var(--verde) } .prog .b { background: #f59e0b } .prog .c { background: var(--rojo) }
+  .merc { border: 1.5px solid var(--linea); border-radius: 14px; padding: 12px 14px 14px; margin-bottom: 12px; position: relative; background: #fbfcfe }
+  .merc .n { font-size: 14px; font-weight: 700; color: var(--azul) } .merc .x { position: absolute; top: 6px; right: 6px }
+  .fotosBtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 14px }
+  .thumbs div { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #e5e7eb } .thumbs img { width: 100%; height: 100%; object-fit: cover }
+  .thumbs button { position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(15, 23, 42, .7); color: #fff; display: grid; place-items: center }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .96); backdrop-filter: blur(8px); border-top: 1px solid var(--linea); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); z-index: 6 }
+  .barra > div { max-width: 980px; margin: 0 auto; display: flex; gap: 10px } .barra .btn { flex: 1 } .barra #btnVolver { flex: 0 0 auto; padding: 15px }
+  @media (max-width: 560px) { .barra .txt { display: none } .barra #btnCompartir { flex: 0 0 auto; padding: 15px } }
+  .aviso { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #0f172a; color: #fff; padding: 13px 18px; border-radius: 14px; font-size: 15px; z-index: 9; max-width: 90%; text-align: center; box-shadow: 0 10px 28px rgba(0, 0, 0, .3) }
+  .sug { display: inline-flex; align-items: center; gap: 6px; margin-top: 7px; border: 1.5px dashed #a5b8f5; background: var(--azul-s); color: var(--azul); border-radius: 99px; padding: 7px 13px; font: inherit; font-size: 14.5px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+
+  /* ---------- números de parte ---------- */
+  .chk { display: flex; gap: 10px; align-items: center; margin: 12px 0; font-size: 15px; color: var(--gris) } .chk input { width: 22px; height: 22px; accent-color: var(--azul2) }
+  .parte { border: 1.5px solid var(--linea); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: #fff }
+  .parte.ok { border-color: #86efac; background: var(--verde-s) } .parte.dif { border-color: #fcd34d; background: var(--amar-s) } .parte.falta { border-color: #fca5a5; background: var(--rojo-s) } .parte.extra { border-color: #c4b5fd; background: var(--morado-s) }
+  .parte .np { font-size: 19px; font-weight: 800; letter-spacing: .3px; font-variant-numeric: tabular-nums } .parte .ds { font-size: 14px; color: var(--gris); margin: 3px 0 9px }
+  .parte .bs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px } .parte .bs button { padding: 12px 4px; border-radius: 11px; border: 1.5px solid var(--linea); background: #fff; font: inherit; font-weight: 700; font-size: 14.5px; color: #334155 }
+  .parte .bs button.on.b-ok { background: var(--verde); border-color: var(--verde); color: #fff } .parte .bs button.on.b-dif { background: #d97706; border-color: #d97706; color: #fff } .parte .bs button.on.b-falta { background: var(--rojo); border-color: var(--rojo); color: #fff }
+  .parte .enc { margin-top: 9px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+  .pie { text-align: center; margin-top: 24px; font-size: 12.5px; color: var(--gris2) }
+</style>
+</head>
+<body>
+<!-- íconos -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-avion" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+  <symbol id="i-alm" viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8M7 17h10"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-comp" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-nube" viewBox="0 0 24 24"><path d="M12 13v8M8 17l4-4 4 4"/><path d="M20.4 16.4A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-caja" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+  <symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M11 6h10M11 12h10M11 18h10"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+</svg>
+
+<header><div class="hd">
+  <div class="marca"><svg class="i"><use href="#i-cam"/></svg></div>
+  <div class="tit"><b id="titulo">Previo A&amp;C</b><span id="subtitulo">A&amp;C Global Logistics Group</span></div>
+  <span id="red" class="red">En línea</span>
+  <button id="btnSalir" class="ib oculto" title="Salir de tu usuario"><svg class="i"><use href="#i-salir"/></svg></button>
+</div></header>
+<div id="act" class="act oculto"><div><svg class="i"><use href="#i-bajar"/></svg><span id="actTxt"></span><button id="actBtn">Actualizar</button></div></div>
+
+<main>
+  <!-- inicio de sesión (mismo usuario y contraseña del tablero; la primera vez necesita internet) -->
+  <section id="vLogin">
+    <div class="logo"><svg class="i"><use href="#i-cam"/></svg></div>
+    <h1>Previo A&amp;C</h1>
+    <p>Entra con tu usuario del tablero</p>
+    <div class="card">
+      <label class="f" style="margin-top:0">Usuario</label><input id="lUser" autocomplete="username" autocapitalize="none" placeholder="p. ej. javier">
+      <label class="f">Contraseña</label><input id="lPass" type="password" autocomplete="current-password">
+      <button id="lBtn" class="btn p ancho" style="margin-top:18px">Entrar</button>
+      <div id="lErr" class="err"></div>
+    </div>
+    <p class="nota">La primera vez se necesita internet para entrar.<br>Después la app funciona aunque no haya señal.</p>
+  </section>
+
+  <!-- lista de previos por hacer (pendientes con guía) -->
+  <section id="vLista" class="oculto">
+    <div class="hola" id="saludo">Hola</div>
+    <div class="nota" id="saludoNota">Elige la guía para hacer su previo.</div>
+    <div class="stats">
+      <div class="stat st-a"><div class="ic"><svg class="i"><use href="#i-lista"/></svg></div><div><b id="sPor">0</b><span>por hacer</span></div></div>
+      <div class="stat st-b"><div class="ic"><svg class="i"><use href="#i-nube"/></svg></div><div><b id="sCola">0</b><span>por enviar</span></div></div>
+      <div class="stat st-c"><div class="ic"><svg class="i"><use href="#i-ok"/></svg></div><div><b id="sMios">0</b><span>enviados</span></div></div>
+    </div>
+    <div id="cola" class="card cola oculto">
+      <div class="sec"><div class="ic"><svg class="i"><use href="#i-nube"/></svg></div><h2 id="colaTit"></h2></div>
+      <div id="colaLista"></div>
+      <button id="btnSync" class="btn p ancho" style="margin-top:10px"><svg class="i"><use href="#i-enviar"/></svg>Enviar ahora</button>
+    </div>
+    <div class="buscar"><svg class="i"><use href="#i-busca"/></svg><input id="busca" placeholder="Buscar cliente, guía, almacén o pedimento"></div>
+    <div class="titlista"><h3>Previos por hacer</h3><span id="listaNota" class="nota"></span></div>
+    <div id="lista"></div>
+    <div class="titlista" style="margin-top:26px"><h3>Mis previos de los últimos días</h3></div>
+    <div class="card" id="mios"><span class="nota">Todavía no mandas ninguno.</span></div>
+    <div class="pie" id="verApp"></div>
+    <button id="btnSinPend" class="btn p fab"><svg class="i"><use href="#i-mas"/></svg>Previo sin pendiente</button>
+  </section>
+
+  <!-- formato FAYC-0012 -->
+  <section id="vForm" class="oculto">
+    <div class="card notas" id="cNotas">
+      <div class="sec"><div class="ic"><svg class="i"><use href="#i-alerta"/></svg></div><h2>Notas del ejecutivo</h2></div>
+      <div id="tNotas"></div>
+    </div>
+    <div class="card">
+      <div class="sec"><div class="ic"><svg class="i"><use href="#i-doc"/></svg></div><h2>Datos del previo<small>Toca la sugerencia azul para copiarla del pendiente</small></h2></div>
+      <label class="f" style="margin-top:0">Cliente</label><input id="fCliente" list="dlCli" autocomplete="off"><datalist id="dlCli"></datalist>
+      <div class="fila"><div><label class="f">Pedimento (7 dígitos)</label><input id="fPed" inputmode="numeric" placeholder="7 dígitos"></div>
+        <div><label class="f">Referencia</label><input id="fRef"></div></div>
+      <label class="f">Guía aérea</label><input id="fGuia">
+      <div class="fila3"><div><label class="f">Fecha de entrada</label><input id="fFecha" type="date"></div>
+        <div><label class="f">Bultos</label><input id="fBultos" inputmode="numeric"></div>
+        <div><label class="f">Peso</label><input id="fPeso" inputmode="decimal" placeholder="kg"></div></div>
+      <div class="fila"><div><label class="f">Realizado por</label><input id="fRealizo"></div>
+        <div><label class="f">Almacén</label><input id="fAlmacen" list="dlAlm" autocomplete="off"><datalist id="dlAlm"></datalist></div></div>
+      <label class="f">Status de la guía</label>
+      <div class="st" id="fStatus"><button type="button" data-v="COMPLETO">Completo</button><button type="button" data-v="INCOMPLETO">Incompleto</button><button type="button" data-v="COMPLEMENTO">Complemento</button></div>
+    </div>
+    <div class="card" id="cPartes">
+      <div class="sec"><div class="ic"><svg class="i"><use href="#i-lista"/></svg></div><h2 id="pTit">Números de parte</h2></div>
+      <div id="pProg" class="prog oculto"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+      <div id="pResumen" class="nota" style="margin-bottom:12px"></div>
+      <div class="buscar"><svg class="i"><use href="#i-busca"/></svg><input id="pBusca" placeholder="Escribe parte del número o de la descripción" autocomplete="off" autocapitalize="characters" style="box-shadow:none;border-color:var(--linea);background:#fbfcfe"></div>
+      <label class="chk"><input type="checkbox" id="pSolo"> Solo los que faltan por revisar</label>
+      <div id="pLista"></div>
+      <button type="button" id="pExtra" class="btn o ancho" style="margin-top:4px"><svg class="i"><use href="#i-mas"/></svg>Encontré una parte que no viene en la factura</button>
+    </div>
+    <div class="card">
+      <div class="sec"><div class="ic"><svg class="i"><use href="#i-caja"/></svg></div><h2>Mercancías</h2></div>
+      <div id="mercs"></div>
+      <button type="button" id="btnMerc" class="btn o ancho"><svg class="i"><use href="#i-mas"/></svg>Agregar mercancía</button>
+    </div>
+    <div class="card">
+      <div class="sec"><div class="ic"><svg class="i"><use href="#i-lapiz"/></svg></div><h2>Observaciones</h2></div>
+      <textarea id="fObs" rows="3" placeholder="Daños, faltantes, etiquetas…"></textarea>
+    </div>
+    <div class="card">
+      <div class="sec"><div class="ic"><svg class="i"><use href="#i-img"/></svg></div><h2>Fotos</h2></div>
+      <div class="fotosBtns">
+        <button type="button" id="btnCam" class="btn p"><svg class="i"><use href="#i-cam"/></svg>Tomar foto</button>
+        <button type="button" id="btnGal" class="btn s"><svg class="i"><use href="#i-img"/></svg>Galería</button>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="nota" id="fotosNota" style="margin-top:10px"></div>
+    </div>
+  </section>
+</main>
+<div class="barra oculto" id="barra"><div>
+  <button class="btn s" id="btnVolver" title="Regresar a la lista"><svg class="i"><use href="#i-atras"/></svg></button>
+  <button class="btn s" id="btnCompartir"><svg class="i"><use href="#i-comp"/></svg><span class="txt">WhatsApp / correo</span></button>
+  <button class="btn g" id="btnEnviar"><svg class="i"><use href="#i-enviar"/></svg>Guardar y enviar</button>
+</div></div>
+<div class="aviso oculto" id="aviso"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
