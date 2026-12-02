@@ -1,11 +1,11 @@
 {
-    "web":  "1.2.1",
-    "base":  "web/1.2.1/",
+    "web":  "1.2.2",
+    "base":  "web/1.2.2/",
     "archivos":  [
                      {
                          "n":  "app.js",
-                         "sha":  "6a9414904363cfcd8bf8e257c2e914a9fd73a2cf6ecc4fd139b7e733793169ff",
-                         "tam":  1144290
+                         "sha":  "cad1342e4522e160813aaaf73ccf93af8d8c7e30fceadacc05e59e9fbfd1b677",
+                         "tam":  1160990
                      },
                      {
                          "n":  "index.html",
@@ -15,10 +15,10 @@
                  ],
     "minApk":  3,
     "apk":  {
-                "build":  4,
-                "nombre":  "1.2.1",
-                "archivo":  "Previo-AyC-1.2.1.apk"
+                "build":  5,
+                "nombre":  "1.2.2",
+                "archivo":  "Previo-AyC-1.2.2.apk"
             },
-    "nota":  "Guía master y house primero; pedimento opcional.",
-    "publicada":  "2026-12-02T09:48:31"
+    "nota":  "PDF con el formato FAYC-0012; las fotos se comparten sueltas.",
+    "publicada":  "2026-12-02T10:30:36"
 }
