@@ -1227,6 +1227,11 @@
     const m = ev.data || {};
     if (m.tipo === 'pedirPrevios') { if (previosListaOn) mandarListaPrevios(ultimosPrevios); else iniciarListaPrevios(); return; }
     if (m.tipo === 'previoPend') { previoPendMensaje(m); return; }
+    if (m.tipo === 'clientesPrevio') {   // carpetas de clientes de Expedito → la tablet las sugiere al escribir el cliente
+      const l = [...new Set((m.lista || []).map(x => String(x || '').trim()).filter(Boolean))].sort();
+      get(ref(db, P('config/clientesPrevio'))).then(s => { if (JSON.stringify(s.val() || []) !== JSON.stringify(l)) set(ref(db, P('config/clientesPrevio')), l); }).catch(() => {});
+      return;
+    }
     if (m.tipo === 'pedirPartes') { const t = tasks.find(x => x.id === m.id); WV.postMessage({ tipo: 'partes', id: m.id, partes: partesDe(t),
       datos: t ? { cliente: t.cliente || '', guia: t.guia || '', guiaHouse: t.guiaHouse || '', almacen: t.almacen || '', ref: t.ref || '', ejecutivo: t.ejecutivo || '', notas: t.notas || '' } : null }); return; }
     if (m.tipo === 'claveRes') alert(m.ok ? `✔ Listo: la contraseña de ${m.usuario} se cambió. Ya puede entrar con la nueva.` : `No se cambió la contraseña de ${m.usuario}.\n\n${m.motivo || ''}`);
@@ -1315,14 +1320,15 @@
       if (String(datos.pedimento || '').replace(/\D/g, '').length < 7 && tp) { const n = String(tp.ref || '').replace(/\D/g, ''); if (n.length >= 7) datos.pedimento = n.slice(-7); }
       if (tp && !String(datos.guia || '').trim()) datos.guia = tp.guia || '';            // con la guía Expedito encuentra la carpeta si no hay pedimento
       if (tp && !String(datos.guiaHouse || '').trim()) datos.guiaHouse = tp.guiaHouse || '';
-      EXPEDITO.postMessage({ tipo: 'previo', id: sig, datos, fotos: claves.length, pendiente: p.pendienteId ? 1 : 0 });
+      EXPEDITO.postMessage({ tipo: 'previo', id: sig, datos, fotos: claves.length, pendiente: p.pendienteId ? 1 : 0,
+        reemplaza: p.reemplaza ? 1 : 0, anteriores: p.reemplaza ? (p.archivos || []) : [], ruta: p.ruta || '' });   // corregido desde la tablet: Expedito quita lo de antes
       setTimeout(() => { if (previoEnCurso === sig) previoEnCurso = null; }, 5 * 60000);   // sin respuesta: lo suelta (lo retoma a los 15 min)
     } catch (e) { console.warn('previo', e); previoEnCurso = null; }
   }
   function previoRespuesta(m) {
     const ahora = new Date().toISOString(), p = previosCache[m.id] || {};
     if (m.ok) {
-      update(ref(db, P('previos/') + m.id), { estado: 'guardado', guardado: ahora, carpeta: m.carpeta || '', archivos: m.archivos || [], motivo: null });
+      update(ref(db, P('previos/') + m.id), { estado: 'guardado', guardado: ahora, carpeta: m.carpeta || '', archivos: m.archivos || [], ruta: m.ruta || '', motivo: null, reemplaza: null });
       remove(ref(db, P('previos_fotos/') + m.id));
       if (p.pendienteId) {
         update(ref(db, P('pendientes/') + p.pendienteId), { previo: { estado: 'guardado', en: ahora, por: (p.datos && p.datos.realizo) || '', fotos: Math.max(0, (m.archivos || []).length - 1) } });
