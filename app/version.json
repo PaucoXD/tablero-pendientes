@@ -1,11 +1,11 @@
 {
-    "web":  "1.2.6",
-    "base":  "web/1.2.6/",
+    "web":  "1.2.7",
+    "base":  "web/1.2.7/",
     "archivos":  [
                      {
                          "n":  "app.js",
-                         "sha":  "0ca26b0ed4cc30ade45f23c4ef6fee87742c761a0cf8a5334e6164df8af171a1",
-                         "tam":  310487
+                         "sha":  "ef27087d63ed18c8c24dbb95369f7f6f5d8eccf9239196020328a2dc79e41a4a",
+                         "tam":  310541
                      },
                      {
                          "n":  "chunk-AZRONB6N.js",
@@ -79,6 +79,6 @@
                 "nombre":  "1.2.2",
                 "archivo":  "Previo-AyC-1.2.2.apk"
             },
-    "nota":  "Cada número de parte se captura como mercancía con sus fotos; guías con solo house.",
-    "publicada":  "2026-12-04T10:55:49"
+    "nota":  "Los previos ya guardados salen de Previos por hacer (buscándolos sí aparecen).",
+    "publicada":  "2026-12-04T11:05:55"
 }
