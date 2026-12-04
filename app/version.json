@@ -1,11 +1,11 @@
 {
-    "web":  "1.3.1",
-    "base":  "web/1.3.1/",
+    "web":  "1.3.2",
+    "base":  "web/1.3.2/",
     "archivos":  [
                      {
                          "n":  "app.js",
-                         "sha":  "c1684395025f0cfe3acad02de03e79d798a28645105785d40103cfd318f4c4e3",
-                         "tam":  347744
+                         "sha":  "92e745615fc02199e9a92acbbdeadc511bcf403579415765aaf71dd5d83547a1",
+                         "tam":  354978
                      },
                      {
                          "n":  "chunk-AZRONB6N.js",
@@ -39,8 +39,8 @@
                      },
                      {
                          "n":  "index.html",
-                         "sha":  "a1c019430e81678963acc03ac33381fb91c0e4b02487cfc889b362b407a709d1",
-                         "tam":  31832
+                         "sha":  "2e06e127c0e833b4bbcf9ca049e5d2e9650f22f67a20d4f1c888098b4130d25e",
+                         "tam":  33804
                      },
                      {
                          "n":  "pdf-ZCYP7GRX.js",
@@ -79,6 +79,6 @@
                 "nombre":  "1.3",
                 "archivo":  "Previo-AyC-1.3.apk"
             },
-    "nota":  "Aviso de previos nuevos (suena y marca Nuevo) y logos de los almacenes.",
-    "publicada":  "2026-12-04T12:23:24"
+    "nota":  "Guía de fotos: todos los lados (regresar y volver a tomar), juego y piezas con varias fotos seguidas",
+    "publicada":  "2026-12-04T15:26:43"
 }

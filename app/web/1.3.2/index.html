@@ -163,6 +163,22 @@
   .m-bar button { border: 0; border-radius: 10px; padding: 11px 14px; font: inherit; font-weight: 700; background: #1e293b; color: #e2e8f0 } .m-bar button.on { background: var(--azul2); color: #fff } .m-bar .ok { background: var(--verde); color: #fff }
   .m-col { display: flex; gap: 8px; margin-left: auto } .m-col button { width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 3px solid transparent } .m-col button.on { border-color: #fff }
   .m-lienzo { flex: 1; display: grid; place-items: center; overflow: hidden; padding: 6px } .m-lienzo canvas { max-width: 100%; max-height: 100%; touch-action: none; border-radius: 6px }
+  .alm-b { display: inline-flex; align-items: center; font-weight: 800; font-size: 12.5px; letter-spacing: .2px; padding: 3px 8px; border-radius: 6px; margin-right: 6px; line-height: 1.2; white-space: nowrap }
+  .alm-logo { height: 22px; width: auto; max-width: 96px; object-fit: contain; vertical-align: middle; margin-right: 6px } .alm-logo.chico { height: 17px; max-width: 90px; margin-right: 3px }
+  .alm-b.chico { font-size: 12px; padding: 2px 6px; margin-right: 2px } .almf button { display: inline-flex; align-items: center; gap: 2px }
+  .gf-tit { font-size: 14px; font-weight: 600; margin: 4px 0 8px; color: #334155 } .gf-tit b { color: var(--azul2) }
+  .gf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px }
+  .gf button { display: flex; align-items: center; gap: 8px; text-align: left; border: 1.5px dashed #a5b8f5; background: var(--azul-s); color: var(--azul); border-radius: 12px; padding: 12px; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.2 }
+  .gf button.hecha { border-style: solid; border-color: #86efac; background: var(--verde-s); color: #166534 } .gf button small { font-weight: 400; opacity: .8 }
+  .gf-tip { margin: 8px 0 2px }
+  .paso { position: fixed; inset: 0; z-index: 40; background: rgba(15, 23, 42, .55); display: grid; place-items: end center; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)) }
+  .paso-c { width: 100%; max-width: 520px; background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 -6px 30px rgba(0, 0, 0, .25) }
+  .paso-n { font-size: 14px; color: var(--gris); font-weight: 600 } .paso-t { font-size: 24px; font-weight: 800; margin: 4px 0 12px; color: var(--azul) }
+  .paso-cab { display: flex; align-items: center; gap: 12px } .paso-cab .paso-t { flex: 1 } .paso-cab img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 2px solid var(--verde) }
+  .paso-l { display: flex; gap: 6px; margin-bottom: 16px } .paso-l button { flex: 1; height: 26px; border: 0; padding: 10px 0; background: transparent; position: relative; cursor: pointer }
+  .paso-l button::after { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 6px; border-radius: 99px; background: #e2e8f0 }
+  .paso-l button.ya::after { background: var(--verde) } .paso-l button.no::after { background: #fbbf24 } .paso-l button.aqui::after { background: var(--azul2); height: 8px; top: 9px }
+  .paso .btn:disabled { opacity: .45 }
   .pie { text-align: center; margin-top: 24px; font-size: 12.5px; color: var(--gris2) }
 </style>
 </head>
@@ -289,8 +305,9 @@
     </div>
     <div class="card">
       <div class="sec"><div class="ic"><svg class="i"><use href="#i-img"/></svg></div><h2>Fotos</h2></div>
-      <div class="fotosBtns">
-        <button type="button" id="btnCam" class="btn p"><svg class="i"><use href="#i-cam"/></svg>Tomar foto</button>
+      <div id="guiaFotos"></div>
+      <div class="fotosBtns" style="margin-top:10px">
+        <button type="button" id="btnCam" class="btn s"><svg class="i"><use href="#i-cam"/></svg>Otra foto</button>
         <button type="button" id="btnGal" class="btn s"><svg class="i"><use href="#i-img"/></svg>Galería</button>
       </div>
       <div class="thumbs" id="thumbs"></div>
