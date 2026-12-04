@@ -1179,6 +1179,27 @@
   // ===== lista de previos para la pestaña "Previos" de Expedito (sin fotos; los de los últimos 30 días) =====
   let previosListaOn = false, ultimosPrevios = {}, listaPrevT = null;
   const partesDe = (t) => !t || !t.partes ? [] : (Array.isArray(t.partes) ? t.partes : Object.values(t.partes)).filter(Boolean);
+  // Lista ligera para la app de las tablets (config/previosApp): solo guías abiertas con lo que la app usa.
+  // Así la tablet no baja todos los pendientes de la historia. 'vivo' avisa que hay un Expedito al día (cada 10 min).
+  let espejoJson = null, espejoT = null, espejoVivoT = null;
+  function espejoApp() {
+    if (!WV || !currentUserProfile || ['cliente', 'corresponsal'].includes(currentUserProfile.rol)) return;
+    const items = {};
+    tasks.forEach(t => {
+      if (!t || !t.id || t.isTask || ['Completado', 'Expediente', 'Eliminado'].includes(t.status) || !String(t.guia || '').trim()) return;
+      items[t.id] = { cliente: t.cliente || '', guia: t.guia || '', guiaHouse: t.guiaHouse || '', almacen: t.almacen || '', ref: t.ref || '', estatusTramite: t.estatusTramite || '', eta: t.eta || '',
+        previo: t.previo || null, status: t.status || '', notas: t.notas || '', isTask: false,
+        partes: partesDe(t).filter(p => p && p.np).map(p => ({ np: p.np, desc: p.desc || '', cant: (p.cant === undefined ? null : p.cant), um: p.um || '' })) };
+    });
+    const j = JSON.stringify(items), ahora = Date.now();
+    if (j === espejoJson) return;
+    espejoJson = j;
+    set(ref(db, P('config/previosApp')), { items, en: ahora, vivo: ahora }).catch(() => { espejoJson = null; });
+  }
+  function programarEspejoApp() {
+    if (!WV) return; clearTimeout(espejoT); espejoT = setTimeout(espejoApp, 2000);
+    if (!espejoVivoT) espejoVivoT = setInterval(() => { if (espejoJson !== null) update(ref(db, P('config/previosApp')), { vivo: Date.now() }).catch(() => {}); }, 10 * 60000);
+  }
   function programarListaPrevios() { if (!WV || !previosListaOn) return; clearTimeout(listaPrevT); listaPrevT = setTimeout(() => mandarListaPrevios(ultimosPrevios), 800); }
   function mandarListaPrevios(todos) {
     if (!WV) return;
@@ -2100,7 +2121,7 @@
   window.currentSort = { col: null, asc: true };
 
   function render() {
-    try { programarListaPrevios(); } catch (e) {}   // la pestaña Previos de Expedito ve los cambios de las guías
+    try { programarListaPrevios(); programarEspejoApp(); } catch (e) {}   // la pestaña Previos de Expedito ve los cambios de las guías
     if (!currentUserProfile) return; 
     const isClient = currentUserProfile.rol === 'cliente' || currentUserProfile.rol === 'corresponsal';
     const isCorresp = currentUserProfile.rol === 'corresponsal';
