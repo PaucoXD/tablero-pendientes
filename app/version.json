@@ -1,16 +1,76 @@
 {
-    "web":  "1.2.4",
-    "base":  "web/1.2.4/",
+    "web":  "1.2.5",
+    "base":  "web/1.2.5/",
     "archivos":  [
                      {
                          "n":  "app.js",
-                         "sha":  "0e9cf2006c8e47bc117ae44dde8c4751682b1db3a83d384e70269dad376f0de2",
-                         "tam":  1166552
+                         "sha":  "f053c2a8cc0d3ad22d502ffe4a0444c345bc7c1bebc804fe255b4e56efbd3272",
+                         "tam":  306112
+                     },
+                     {
+                         "n":  "chunk-AZRONB6N.js",
+                         "sha":  "0912ab7991635ccfab48bc9ffb064bf9c255e8f1dcc433d5454164b93b1c07e4",
+                         "tam":  815
+                     },
+                     {
+                         "n":  "chunk-EDGMCOER.js",
+                         "sha":  "4a79f9ea8feb5c713db3a59da7263dc63bedc36e1ded6d5f0bb9cae802116c76",
+                         "tam":  8311
+                     },
+                     {
+                         "n":  "chunk-GGVIULFK.js",
+                         "sha":  "8086d3c47336cb8c986d2c56e8df0cc3a626a51f5ef6fd5e114f74ecf56ede9d",
+                         "tam":  335
+                     },
+                     {
+                         "n":  "chunk-IMUUN6VB.js",
+                         "sha":  "adf0d6d008a91851e001ec9f7a9c9d74315a6e81ea164a264c74f8ebc64da7b9",
+                         "tam":  413
+                     },
+                     {
+                         "n":  "html2canvas-IAB23SSL.js",
+                         "sha":  "d6f08dcd2f90b7b3ef7f759333bade563d80ee206b58a367ebcc09513e04b345",
+                         "tam":  203962
+                     },
+                     {
+                         "n":  "index.es-XWLPXKKF.js",
+                         "sha":  "9d470fb67186de1e8573371c8523f212f8dec7bad8d14d835bc5b5508f36f5ad",
+                         "tam":  160234
                      },
                      {
                          "n":  "index.html",
-                         "sha":  "1996ea136503e6e3f12a2391f3a5250fa3459b9d23ae73d16272bb399a411a3b",
-                         "tam":  27131
+                         "sha":  "20a1dab464775f3c2ff07abc710192f03d93af492553dfe84660aeaa9dcf9e56",
+                         "tam":  27189
+                     },
+                     {
+                         "n":  "pdf-SZPCI6FM.js",
+                         "sha":  "32781d182bf5be7a26a35078ba24fc669af41059c8eebfc800112d7b25265e4a",
+                         "tam":  440762
+                     },
+                     {
+                         "n":  "purify.es-EV2K4NGE.js",
+                         "sha":  "5f56c23cc0c4ee26ea486764f04b874190b73bad4bb9659363abb48cf36bfe80",
+                         "tam":  32459
+                     },
+                     {
+                         "n":  "web-5ROKTZL4.js",
+                         "sha":  "c0b2240ebcc966741e82272376c16956b45dddbb5903a7d3f96a43459197a9b2",
+                         "tam":  434
+                     },
+                     {
+                         "n":  "web-BCXVJ7T6.js",
+                         "sha":  "32c0ae79d0fb01d4710eb322b6e8625981ac7cc3e9b62ac9dd5f49f140d38e4f",
+                         "tam":  8639
+                     },
+                     {
+                         "n":  "web-RTU2JV4O.js",
+                         "sha":  "dceb9f642c65525a1c69fd92a8939ed0c54011339e99e5cf1ecb4018a07f9f2f",
+                         "tam":  998
+                     },
+                     {
+                         "n":  "web-VPWIFVDZ.js",
+                         "sha":  "2f962e6348417bde5fde24d7e9dd87681570ad8b851b373ade8c52f5a570a89b",
+                         "tam":  1213
                      }
                  ],
     "minApk":  3,
@@ -19,6 +79,6 @@
                 "nombre":  "1.2.2",
                 "archivo":  "Previo-AyC-1.2.2.apk"
             },
-    "nota":  "Corregir previos enviados, lista de clientes, mercancías separadas por color, actualización más segura.",
-    "publicada":  "2026-12-02T10:59:55"
+    "nota":  "Más rápida: abre al instante, baja solo las guías abiertas, fotos y borrador más ligeros, PDF bajo demanda.",
+    "publicada":  "2026-12-03T18:33:51"
 }
