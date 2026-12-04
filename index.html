@@ -1186,7 +1186,7 @@
     if (!WV || !currentUserProfile || ['cliente', 'corresponsal'].includes(currentUserProfile.rol)) return;
     const items = {};
     tasks.forEach(t => {
-      if (!t || !t.id || t.isTask || ['Completado', 'Expediente', 'Eliminado'].includes(t.status) || !String(t.guia || '').trim()) return;
+      if (!t || !t.id || t.isTask || ['Completado', 'Expediente', 'Eliminado'].includes(t.status) || !String(t.guia || t.guiaHouse || '').trim()) return;
       items[t.id] = { cliente: t.cliente || '', guia: t.guia || '', guiaHouse: t.guiaHouse || '', almacen: t.almacen || '', ref: t.ref || '', estatusTramite: t.estatusTramite || '', eta: t.eta || '',
         previo: t.previo || null, status: t.status || '', notas: t.notas || '', isTask: false,
         partes: partesDe(t).filter(p => p && p.np).map(p => ({ np: p.np, desc: p.desc || '', cant: (p.cant === undefined ? null : p.cant), um: p.um || '' })) };
@@ -1205,7 +1205,7 @@
     if (!WV) return;
     ultimosPrevios = todos || {};
     // por hacer: las guías abiertas (lo mismo que ve el tramitador en la app), sin previo guardado
-    const porHacer = tasks.filter(t => !t.isTask && !['Completado', 'Expediente', 'Eliminado'].includes(t.status) && String(t.guia || '').trim() && !(t.previo && t.previo.estado === 'guardado'))
+    const porHacer = tasks.filter(t => !t.isTask && !['Completado', 'Expediente', 'Eliminado'].includes(t.status) && String(t.guia || t.guiaHouse || '').trim() && !(t.previo && t.previo.estado === 'guardado'))
       .map(t => ({ id: t.id, cli: t.cliente || '', guia: t.guia || '', alm: t.almacen || '', ref: t.ref || '', ejec: t.ejecutivo || '', estatus: t.estatusTramite || '', notas: t.notas || '', house: t.guiaHouse || '',
         partes: partesDe(t).length, previo: (t.previo && t.previo.estado) || '', desde: (t.previoPedido && t.previoPedido.desde) || '' }))
       .sort((a, b) => String(a.cli).localeCompare(String(b.cli)));
