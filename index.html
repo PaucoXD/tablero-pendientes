@@ -1200,6 +1200,34 @@
     if (!WV) return; clearTimeout(espejoT); espejoT = setTimeout(espejoApp, 2000);
     if (!espejoVivoT) espejoVivoT = setInterval(() => { if (espejoJson !== null) update(ref(db, P('config/previosApp')), { vivo: Date.now() }).catch(() => {}); }, 10 * 60000);
   }
+  // Diferencias del previo contra la factura (lo que marcó el tramitador en la tablet)
+  function difsPrevio(d) {
+    const out = [], ps = (d && d.partes) || [];
+    ps.forEach(x => {
+      if (x.est === 'falta') out.push(`${x.np}: no llegó`);
+      else if (x.est === 'dif') out.push(`${x.np}: llegaron ${x.enc || '?'} de ${x.cant ?? '?'}`);
+      else if (x.est === 'extra') out.push(`${x.np}: llegó y no viene en la factura${x.enc ? ' (' + x.enc + ')' : ''}`);
+    });
+    const sin = ps.filter(x => !x.est).length; if (sin) out.push(`${sin} número(s) de parte sin revisar`);
+    const br = (d && d.bultosRev) || [], fal = br.filter(b => !b.ok).map(b => b.n); if (fal.length) out.push(`bultos sin revisar: ${fal.join(', ')} de ${br.length}`);
+    if (String((d && d.statusGuia) || '').toUpperCase() === 'INCOMPLETO') out.push('guía marcada como INCOMPLETA');
+    return out;
+  }
+  // Aviso al ejecutivo de la guía cuando su previo se guardó con diferencias (una vez por previo, en esta PC)
+  function revisarAvisosPrevio() {
+    if (!currentUserProfile || !currentUser) return;
+    const yo = normKey(currentUser);
+    tasks.forEach(t => {
+      const pv = t && t.previo; if (!pv || pv.estado !== 'guardado' || !pv.difs || !pv.difs.length) return;
+      if (normKey(t.ejecutivo || '') !== yo) return;
+      if (Date.now() - (Date.parse(pv.en) || 0) > 3 * 864e5) return;   // no avisa de los viejos
+      const k = 'avisoPrevio-' + t.id + '-' + pv.en; try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) { return; }
+      const difs = Array.isArray(pv.difs) ? pv.difs : Object.values(pv.difs);
+      const titulo = `⚠ Previo con diferencias: ${t.cliente || ''}`, cuerpo = `Guía ${t.guiaHouse || t.guia || ''}: ${difs.slice(0, 4).join(' · ')}${difs.length > 4 ? ` · y ${difs.length - 4} más` : ''}`;
+      if (WV) WV.postMessage({ tipo: 'avisoPrevio', titulo, cuerpo, id: t.id, difs });
+      else geloNotificar(titulo, cuerpo);
+    });
+  }
   function programarListaPrevios() { if (!WV || !previosListaOn) return; clearTimeout(listaPrevT); listaPrevT = setTimeout(() => mandarListaPrevios(ultimosPrevios), 800); }
   function mandarListaPrevios(todos) {
     if (!WV) return;
@@ -1352,7 +1380,9 @@
       update(ref(db, P('previos/') + m.id), { estado: 'guardado', guardado: ahora, carpeta: m.carpeta || '', archivos: m.archivos || [], ruta: m.ruta || '', motivo: null, reemplaza: null });
       remove(ref(db, P('previos_fotos/') + m.id));
       if (p.pendienteId) {
-        update(ref(db, P('pendientes/') + p.pendienteId), { previo: { estado: 'guardado', en: ahora, por: (p.datos && p.datos.realizo) || '', fotos: Math.max(0, (m.archivos || []).length - 1) } });
+        const difs = difsPrevio(p.datos);
+        update(ref(db, P('pendientes/') + p.pendienteId), { previo: { estado: 'guardado', en: ahora, por: (p.datos && p.datos.realizo) || '', fotos: Math.max(0, (m.archivos || []).length - 1), difs: difs.length ? difs : null } });
+        if (difs.length) push(ref(db, P(`pendientes/${p.pendienteId}/chat`)), { texto: `⚠ Diferencias en el previo: ${difs.join(' · ')}`, usuario: 'Expedito', timestamp: Date.now() + 1 });
         push(ref(db, P(`pendientes/${p.pendienteId}/chat`)), { texto: `📷 Previo guardado en ${m.carpeta} (${(m.archivos || []).length - 1} foto(s)) · ${PREVIOS_PC}`, usuario: 'Expedito', timestamp: Date.now() });
       }
     } else {
@@ -2121,7 +2151,7 @@
   window.currentSort = { col: null, asc: true };
 
   function render() {
-    try { programarListaPrevios(); programarEspejoApp(); } catch (e) {}   // la pestaña Previos de Expedito ve los cambios de las guías
+    try { programarListaPrevios(); programarEspejoApp(); revisarAvisosPrevio(); } catch (e) {}   // la pestaña Previos de Expedito ve los cambios de las guías
     if (!currentUserProfile) return; 
     const isClient = currentUserProfile.rol === 'cliente' || currentUserProfile.rol === 'corresponsal';
     const isCorresp = currentUserProfile.rol === 'corresponsal';
