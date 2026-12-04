@@ -1,11 +1,11 @@
 {
-    "web":  "1.2.5",
-    "base":  "web/1.2.5/",
+    "web":  "1.2.6",
+    "base":  "web/1.2.6/",
     "archivos":  [
                      {
                          "n":  "app.js",
-                         "sha":  "f053c2a8cc0d3ad22d502ffe4a0444c345bc7c1bebc804fe255b4e56efbd3272",
-                         "tam":  306112
+                         "sha":  "0ca26b0ed4cc30ade45f23c4ef6fee87742c761a0cf8a5334e6164df8af171a1",
+                         "tam":  310487
                      },
                      {
                          "n":  "chunk-AZRONB6N.js",
@@ -39,8 +39,8 @@
                      },
                      {
                          "n":  "index.html",
-                         "sha":  "20a1dab464775f3c2ff07abc710192f03d93af492553dfe84660aeaa9dcf9e56",
-                         "tam":  27189
+                         "sha":  "9a3aca5877feea65ee5bf7f9594cb1367b1f1bac742080c40cac219576725574",
+                         "tam":  27745
                      },
                      {
                          "n":  "pdf-SZPCI6FM.js",
@@ -79,6 +79,6 @@
                 "nombre":  "1.2.2",
                 "archivo":  "Previo-AyC-1.2.2.apk"
             },
-    "nota":  "Más rápida: abre al instante, baja solo las guías abiertas, fotos y borrador más ligeros, PDF bajo demanda.",
-    "publicada":  "2026-12-03T18:33:51"
+    "nota":  "Cada número de parte se captura como mercancía con sus fotos; guías con solo house.",
+    "publicada":  "2026-12-04T10:55:49"
 }

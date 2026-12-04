@@ -120,7 +120,7 @@
   .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 14px }
   .thumbs div { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #e5e7eb } .thumbs img { width: 100%; height: 100%; object-fit: cover }
   .thumbs button { position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(15, 23, 42, .7); color: #fff; display: grid; place-items: center }
-  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .96); backdrop-filter: blur(8px); border-top: 1px solid var(--linea); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); z-index: 6 }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--linea); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); z-index: 6 }
   .barra > div { max-width: 980px; margin: 0 auto; display: flex; gap: 10px } .barra .btn { flex: 1 } .barra #btnVolver { flex: 0 0 auto; padding: 15px }
   @media (max-width: 560px) { .barra .txt { display: none } .barra #btnCompartir { flex: 0 0 auto; padding: 15px } }
   .aviso { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #0f172a; color: #fff; padding: 13px 18px; border-radius: 14px; font-size: 15px; z-index: 9; max-width: 90%; text-align: center; box-shadow: 0 10px 28px rgba(0, 0, 0, .3) }
@@ -141,6 +141,10 @@
   .guias b { font-size: 19px; font-variant-numeric: tabular-nums; letter-spacing: .2px }
   #verApp { padding: 12px 8px; cursor: pointer; text-decoration: underline dotted }
   .fila-item.abre { cursor: pointer } .fila-item.abre:active { background: #f8fafc } .fila-item > svg.i { color: var(--gris2) }
+  .parte .cab { display: flex; align-items: center; gap: 10px; cursor: pointer } .parte .cab .cu { flex: 1; min-width: 0 } .parte .chips { display: flex; gap: 4px }
+  .parte .cab > svg.i { color: var(--gris2); transition: transform .15s } .parte.abierta .cab > svg.i { transform: rotate(90deg) }
+  .parte .bs { margin-top: 8px } .parte .det { margin-top: 12px; padding-top: 6px; border-top: 1.5px dashed var(--linea) } .parte .det input { background: #fff }
+  .parte .det .thumbs { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) }
   .pie { text-align: center; margin-top: 24px; font-size: 12.5px; color: var(--gris2) }
 </style>
 </head>
@@ -181,7 +185,8 @@
 
 <main>
   <!-- inicio de sesión (mismo usuario y contraseña del tablero; la primera vez necesita internet) -->
-  <section id="vLogin">
+  <div id="vCarga" class="nota" style="text-align:center;padding:60px 0">Cargando…</div>
+  <section id="vLogin" class="oculto">
     <div class="logo"><svg class="i"><use href="#i-cam"/></svg></div>
     <h1>Previo A&amp;C</h1>
     <p>Entra con tu usuario del tablero</p>
@@ -248,7 +253,7 @@
       <div id="pLista"></div>
       <button type="button" id="pExtra" class="btn o ancho" style="margin-top:4px"><svg class="i"><use href="#i-mas"/></svg>Encontré una parte que no viene en la factura</button>
     </div>
-    <div class="card">
+    <div class="card" id="cMercs">
       <div class="sec"><div class="ic"><svg class="i"><use href="#i-caja"/></svg></div><h2>Mercancías</h2></div>
       <div id="mercs"></div>
       <button type="button" id="btnMerc" class="btn o ancho"><svg class="i"><use href="#i-mas"/></svg>Agregar mercancía</button>
